@@ -149,6 +149,12 @@ npm test
 
 ## Code0 Notes
 
-- _Placeholder: Key design decisions and trade-offs I want to highlight._
-- _Placeholder: Bugs encountered and how I debugged them._
-- _Placeholder: What I would improve next with more time._
+The `incidentdesk` system was built exclusively using **Code0 (`frigga.code0`)** — no other AI coding tools were used. Key development tasks completed with Code0 include:
+
+- **Schema & Database Setup:** Designed the MongoDB Prisma schema (`User`, `Service`, `Incident`, `TimelineEntry`), enums, shared Prisma client, and admin seed script (`server/prisma/schema.prisma`, `server/prisma/seed.js`).
+- **Authentication & Live RBAC:** Built registration (forced `viewer` role), JWT login, per-request user reload middleware (`server/src/middleware/auth.js`), and admin role-change guardrails (`server/src/services/userService.js`).
+- **Incident Lifecycle, SLA & Audit Timeline:** Implemented strict forward-only status transitions, severity-based SLA response deadlines, postmortem closure checks, read-only `Closed` rules, and atomic `prisma.$transaction` timeline logging (`server/src/utils/incidentHelpers.js`, `server/src/services/incidentService.js`).
+- **Service Health, Dashboard & Error Handling:** Added computed service health (`Down`/`Degraded`/`Operational`), delete conflict protection (`409`), dashboard aggregations, strict CORS config, and centralized Prisma/JWT/AppError mapping (`server/src/services/serviceService.js`, `server/src/services/dashboardService.js`, `server/src/middleware/errorHandler.js`).
+- **Frontend & Integration Test Suite:** Built the React + Vite UI, Axios `401` interceptor and `AuthContext` session handling, reusable components, and the Jest + Supertest suite against `IncidentDesk_test` (`client/src/`, `server/tests/incidentDesk.test.js`).
+
+- _Optional personal note:_ Add any specific bugs encountered, design trade-offs, or next improvements before submitting.

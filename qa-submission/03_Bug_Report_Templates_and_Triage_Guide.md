@@ -26,7 +26,7 @@ During static metadata inspection of `frigga.code0-2.3.6/package.json` (lines 71
 
 - **Candidate `UX-001` — Inconsistent Command Palette Prefix (`"CodeZero:"` vs `"Code Zero:"`):**
   - Observed in `package.json`: Most commands use `"CodeZero:"` (no space), e.g. `"CodeZero: Chat"`, `"CodeZero: Graph"`, `"CodeZero: Sign In"`, while five repository commands (`code0.addRepository`, `code0.shareRepositories`, `code0.removeRepository`, `code0.reindexRepository`, `code0.indexStatus`) use `"Code Zero:"` (with space).
-  - Impact: Typing `CodeZero` in VS Code Command Palette may filter or visually split repository commands from the rest of the extension's commands (verify actual Command Palette fuzzy-matching behavior live and attach screenshot `evidence/TC-005_command_palette.png`).
+  - Impact: Typing `CodeZero` in VS Code Command Palette may filter or visually split repository commands from the rest of the extension's commands (verify actual Command Palette fuzzy-matching behavior live and attach screenshot `TC-005_command_palette.png`).
   - Classification: **Usability Improvement** (NOT a functional bug).
 
 ---
@@ -64,7 +64,7 @@ During static metadata inspection of `frigga.code0-2.3.6/package.json` (lines 71
 `[Exact observed result, verbatim error message, or screenshot description.]`
 
 **Evidence:**
-- Screenshot / Recording: `evidence/BUG-001_repro.png` (or `.mp4`)
+- Screenshot / Recording: `BUG-001_repro.png` (or `.mp4`)
 - Output Log Snippet (`View → Output → CodeZero`):
 ```text
 [Paste relevant log lines only — remove any tokens/emails/keys if present]
@@ -79,7 +79,7 @@ During static metadata inspection of `frigga.code0-2.3.6/package.json` (lines 71
 
 | ID | Classification | Title | Linked TC | Impact / Rationale | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| `UX-001` | Usability Improvement | `[Verify live]` Inconsistent `"CodeZero:"` vs `"Code Zero:"` command prefixes | `TC-005` | Minor discoverability friction in Command Palette | `evidence/TC-005_command_palette.png` |
+| `UX-001` | Usability Improvement | `[Verify live]` Inconsistent `"CodeZero:"` vs `"Code Zero:"` command prefixes | `TC-005` | Minor discoverability friction in Command Palette | `TC-005_command_palette.png` |
 | `UX-002` | Usability Improvement | `[TO FILL if observed]` | `TC-___` | | |
 | `FR-001` | Feature Request | `[TO FILL if identified]` | `TC-___` | | |
 

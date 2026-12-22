@@ -37,6 +37,7 @@
 - **Local Checkout Path:** `d:\Figger\incidentdesk`
 - **Branch:** `main`
 - **Current HEAD Commit:** `fae6e17` (`Initial commit from v0`)
+- **AI Tool Used to Build the System:** Code0 (`frigga.code0`) exclusively (no other AI coding tools were used to build `incidentdesk`).
 
 > [!WARNING]
 > **Critical Pre-Submission Check (Git State & Visibility):**

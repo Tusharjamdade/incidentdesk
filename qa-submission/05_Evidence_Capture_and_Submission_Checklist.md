@@ -1,12 +1,12 @@
 # 05 — Evidence Capture & Final Submission Checklist
 
-Save all screenshots and screen recordings inside `qa-submission/evidence/` using the exact filenames referenced in [Code0_QA_Assessment_Tushar_Jamdade.xlsx](file:///d:/Figger/incidentdesk/qa-submission/Code0_QA_Assessment_Tushar_Jamdade.xlsx).
+Attach or upload all screenshots and screen recordings using the filenames referenced in [Code0_QA_Assessment_Tushar_Jamdade.xlsx](file:///d:/Figger/incidentdesk/qa-submission/Code0_QA_Assessment_Tushar_Jamdade.xlsx).
 
 ---
 
 ## 1. Recommended Screenshot / Recording Capture List
 
-| # | Filename (`evidence/...`) | Linked TC | What Must Be Visible | Captured? |
+| # | Filename | Linked TC | What Must Be Visible | Captured? |
 | --- | --- | --- | --- | :---: |
 | 1 | `TC-001_extension_installed.png` | `TC-001` | VS Code Extensions view showing `frigga.code0` `2.3.6` + CodeZero icon in Activity Bar | [ ] |
 | 2 | `TC-002_signin_org.png` | `TC-002` | Signed-in state showing organization name (blur/hide email/tokens if needed) | [ ] |
@@ -41,7 +41,7 @@ Save all screenshots and screen recordings inside `qa-submission/evidence/` usin
 | At least 25 meaningful test cases | **32 test cases** in `Test_Cases` sheet | Execute & update Status/Actual |
 | Scenario coverage matrix | `Scenario_Coverage_Matrix` sheet (auto-calculated formulas) + `02_Test_Plan_and_Scenario_Coverage.md` | Auto-updates from `Test_Cases` |
 | Individual bug reports for confirmed defects | `Bug_Reports` sheet + `03_Bug_Report_Templates_and_Triage_Guide.md` | Log only verified/reproduced bugs |
-| Screenshots or recordings supporting findings | `qa-submission/evidence/` | Capture during live VS Code run |
+| Screenshots or recordings supporting findings | Attach / upload alongside submission | Capture during live VS Code run |
 | Code0 usage reflection with 3–5 examples | **5 examples** in `04_Code0_Usage_Reflection.md` + `Code0_Usage_Reflection` sheet | Fill observed outputs & reflections |
 | Export format | Excel (`Code0_QA_Assessment_Tushar_Jamdade.xlsx`) + Supporting Docs (export MDs to PDF or Google Docs) | Upload within 72-hour deadline |
 

@@ -16,9 +16,8 @@
 | [01_Environment_and_Setup_Report.md](file:///d:/Figger/incidentdesk/qa-submission/01_Environment_and_Setup_Report.md) | Verified local environment specs (OS, VS Code, Code0 extension build/commit, Node/Python), GitHub repo details, and setup checklist. |
 | [02_Test_Plan_and_Scenario_Coverage.md](file:///d:/Figger/incidentdesk/qa-submission/02_Test_Plan_and_Scenario_Coverage.md) | QA strategy, full mapping across all 8 required scenarios + Usability + Reliability, and key real-world edge cases tested. |
 | [03_Bug_Report_Templates_and_Triage_Guide.md](file:///d:/Figger/incidentdesk/qa-submission/03_Bug_Report_Templates_and_Triage_Guide.md) | Structured individual defect report template, Defect vs. Usability vs. Feature Request criteria, Severity/Priority rubric, and Retest/Regression procedure. |
-| [04_Code0_Usage_Reflection.md](file:///d:/Figger/incidentdesk/qa-submission/04_Code0_Usage_Reflection.md) | 5 concrete Code0 exploration exercises with exact prompts and pre-verified source-code answer keys. |
+| [04_Code0_Usage_Reflection.md](file:///d:/Figger/incidentdesk/qa-submission/04_Code0_Usage_Reflection.md) | 5 specific development tasks built exclusively with Code0 + 5 QA exploration exercises with exact prompts and pre-verified source-code answer keys. |
 | [05_Evidence_Capture_and_Submission_Checklist.md](file:///d:/Figger/incidentdesk/qa-submission/05_Evidence_Capture_and_Submission_Checklist.md) | Screenshot capture checklist, security hygiene checks, requirement verification table, and time-boxed execution plan. |
-| `evidence/` | Dedicated directory for storing live VS Code screenshots and screen recordings (`TC-xxx.png`, `BUG-xxx_repro.png/.mp4`). |
 
 ---
 
