@@ -1,0 +1,154 @@
+# IncidentDesk
+
+A MERN-style incident management app where teams report, track, investigate, and resolve production incidents with role-based access control, SLA tracking, automatic service health calculation, and postmortems.
+
+## Features
+
+- **Role-Based Access Control (enforced on backend)**
+  - `admin`: full engineer permissions plus service CRUD and user role management.
+  - `engineer`: create/update incidents, change severity/assignee, advance status, add comments, write postmortems.
+  - `viewer`: read-only access (default role on registration; registration ignores any supplied role).
+  - User is reloaded from MongoDB on every authenticated request so role changes apply immediately.
+- **Incident Lifecycle & SLA Rules**
+  - Strict forward-only status flow: `Open → Investigating → Mitigated → Resolved → Closed`.
+  - Automatic SLA response deadline (`SEV1`: 15 min, `SEV2`: 1 hour, `SEV3`: 4 hours), recalculated on severity changes.
+  - `Overdue` = `Open` and past `responseDueAt`.
+  - `resolvedAt` set automatically when moved to `Resolved`.
+  - Postmortem (`root cause`, `fix`, `prevention`) editable only when `Resolved`; all 3 fields required to close.
+  - `Closed` incidents are permanently read only (no edits, status changes, or comments).
+- **Atomic Audit Timeline**
+  - Creation, status, severity, assignee changes, and comments are written to `TimelineEntry` inside Prisma transactions (`prisma.$transaction`).
+- **Service Health**
+  - `Down`: has an `Open` or `Investigating` `SEV1` incident.
+  - `Degraded`: has any unresolved incident (`Open`, `Investigating`, `Mitigated`).
+  - `Operational`: otherwise.
+  - Services with existing incidents cannot be deleted (`409`).
+- **Modern SaaS UI**
+  - Light/dark mode via CSS variables in `client/src/styles/theme.css`.
+  - Responsive sidebar/topbar layout (mobile drawer), Dashboard stat & service health cards, searchable/filterable Incidents table (cards on mobile), Incident Detail stepper, timeline, side panel, and postmortem form.
+  - Reusable `Button`, `Input`, `Select`, `Textarea`, `Modal`, `ConfirmModal`, `Badge`, `Card`, `Toast`, `Skeleton`, and `EmptyState` components.
+
+## Tech Stack
+
+- **Database**: MongoDB Atlas
+- **ORM**: Prisma ORM v6 (`prisma@6`, `@prisma/client@6`, no Mongoose)
+- **Backend**: Node.js (CommonJS), Express 5, JWT, bcrypt, `express-validator`, `cors`, `dotenv`
+- **Frontend**: React (Vite), React Router, Axios, plain CSS, `lucide-react`
+- **Testing**: Jest + Supertest against isolated `IncidentDesk_test` database
+
+## Architecture
+
+```text
+incidentdesk/
+├── server/
+│   ├── prisma/
+│   │   ├── schema.prisma     # MongoDB models & enums (User, Service, Incident, TimelineEntry)
+│   │   └── seed.js           # Seeds initial admin from server/.env
+│   ├── src/
+│   │   ├── config/           # env.js, prisma.js (single shared PrismaClient)
+│   │   ├── routes/           # Express routers
+│   │   ├── controllers/      # Thin HTTP handlers
+│   │   ├── services/         # Business logic & Prisma transactions
+│   │   ├── middleware/       # auth.js, validate.js, errorHandler.js
+│   │   ├── validators/       # express-validator rules
+│   │   ├── utils/            # AppError, constants, response, incidentHelpers
+│   │   ├── app.js            # Express app (exported for Supertest)
+│   │   └── server.js         # DB connect + HTTP listen + graceful shutdown
+│   └── tests/                # Jest + Supertest suite (IncidentDesk_test)
+└── client/
+    └── src/
+        ├── api/              # Axios instance (401 redirect) & endpoint wrappers
+        ├── components/       # Reusable UI & modal components
+        ├── pages/            # Login, Register, Dashboard, Incidents, Detail, Services, Users
+        ├── context/          # AuthContext, ThemeContext, ToastContext
+        ├── hooks/            # useAuth, useTheme, useToast, useDebouncedValue
+        ├── utils/            # constants, formatters
+        └── styles/           # theme.css (tokens), global.css (layout & components)
+```
+
+## Setup
+
+### 1. Backend Environment
+Copy `server/.env.example` to `server/.env` and fill in your values:
+
+```env
+DATABASE_URL="mongodb+srv://<username>:<password>@<cluster>/IncidentDesk?retryWrites=true&w=majority"
+PORT=4000
+CLIENT_URL=http://localhost:5173
+JWT_SECRET=replace-with-a-long-random-secret
+ADMIN_NAME=IncidentDesk Admin
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-a-strong-password
+```
+
+### 2. Install & Sync Database
+```powershell
+cd server
+npm install
+npx prisma generate
+npx prisma db push
+npm run db:seed
+npm run dev
+```
+
+### 3. Frontend Setup
+```powershell
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 (API runs on http://localhost:4000).
+
+## API Summary
+
+| Method | Endpoint | Access | Notes |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Health check |
+| `POST` | `/api/auth/register` | Public | Always creates `viewer` role |
+| `POST` | `/api/auth/login` | Public | Returns `{ user, token }` |
+| `GET` | `/api/auth/me` | Auth | Reloads user from DB |
+| `GET` | `/api/users` | Admin | Lists users + unresolved assigned count |
+| `GET` | `/api/users/assignees` | Admin, Engineer | Lists assignable users |
+| `PATCH` | `/api/users/:id/role` | Admin | Blocks self-change & demotion with unresolved incidents |
+| `GET` | `/api/services` | Auth | Includes computed service health |
+| `POST` | `/api/services` | Admin | Unique name |
+| `PATCH` | `/api/services/:id` | Admin | Update name/description |
+| `DELETE` | `/api/services/:id` | Admin | Returns `409` if incidents exist |
+| `GET` | `/api/incidents` | Auth | Query: `search`, `status`, `severity`, `service`, `page`, `limit` |
+| `POST` | `/api/incidents` | Admin, Engineer | Creates incident + `created` timeline entry |
+| `GET` | `/api/incidents/:id` | Auth | Includes `isOverdue` and `nextStatus` |
+| `PATCH` | `/api/incidents/:id` | Admin, Engineer | Updates details, severity, assignee, postmortem |
+| `PATCH` | `/api/incidents/:id/status` | Admin, Engineer | Strict forward transition |
+| `GET` | `/api/incidents/:id/timeline` | Auth | Chronological audit & comment log |
+| `POST` | `/api/incidents/:id/timeline` | Admin, Engineer | Adds comment (blocked when `Closed`) |
+| `GET` | `/api/dashboard` | Auth | Unresolved by severity, overdue count, avg resolve min, service health |
+
+## Running Tests
+
+Tests run against `IncidentDesk_test` (derived automatically from `DATABASE_URL` in `server/.env` without modifying `IncidentDesk`).
+
+```powershell
+cd server
+npm test
+```
+
+## Screenshots
+
+- _Placeholder:_ Dashboard (Light Mode)
+- _Placeholder:_ Dashboard (Dark Mode)
+- _Placeholder:_ Incidents List & Mobile Cards
+- _Placeholder:_ Incident Detail (Stepper, Timeline, Postmortem)
+- _Placeholder:_ Services & Users Management
+
+## Known Limitations
+
+- Single-organization workspace (no multi-tenancy or SSO).
+- No real-time WebSocket push (pages refresh on navigation or user action).
+- Leftover template files exist in the repository root from initial project creation (`app/`, `components/`, `lib/`, `public/`, root `package.json`).
+
+## Code0 Notes
+
+- _Placeholder: Key design decisions and trade-offs I want to highlight._
+- _Placeholder: Bugs encountered and how I debugged them._
+- _Placeholder: What I would improve next with more time._

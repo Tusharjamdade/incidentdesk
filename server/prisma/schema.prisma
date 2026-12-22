@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  engineer
+  viewer
+}
+
+enum Severity {
+  SEV1
+  SEV2
+  SEV3
+}
+
+enum IncidentStatus {
+  Open
+  Investigating
+  Mitigated
+  Resolved
+  Closed
+}
+
+enum TimelineType {
+  created
+  status
+  severity
+  assignee
+  comment
+}
+
+model User {
+  id                String          @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  email             String          @unique
+  passwordHash      String
+  role              Role            @default(viewer)
+  createdIncidents  Incident[]      @relation("IncidentCreator")
+  assignedIncidents Incident[]      @relation("IncidentAssignee")
+  timelineEntries   TimelineEntry[] @relation("TimelineActor")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Service {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  name        String     @unique
+  description String
+  incidents   Incident[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Incident {
+  id                   String          @id @default(auto()) @map("_id") @db.ObjectId
+  title                String
+  description          String
+  serviceId            String          @db.ObjectId
+  service              Service         @relation(fields: [serviceId], references: [id])
+  severity             Severity        @default(SEV3)
+  status               IncidentStatus  @default(Open)
+  createdById          String          @db.ObjectId
+  createdBy            User            @relation("IncidentCreator", fields: [createdById], references: [id])
+  assigneeId           String?         @db.ObjectId
+  assignee             User?           @relation("IncidentAssignee", fields: [assigneeId], references: [id])
+  responseDueAt        DateTime
+  resolvedAt           DateTime?
+  postmortemCause      String?
+  postmortemFix        String?
+  postmortemPrevention String?
+  timeline             TimelineEntry[]
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+}
+
+model TimelineEntry {
+  id         String       @id @default(auto()) @map("_id") @db.ObjectId
+  incidentId String       @db.ObjectId
+  incident   Incident     @relation(fields: [incidentId], references: [id])
+  actorId    String       @db.ObjectId
+  actor      User         @relation("TimelineActor", fields: [actorId], references: [id])
+  type       TimelineType
+  message    String
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
