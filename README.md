@@ -2,6 +2,12 @@
 
 A MERN-style incident management app where teams report, track, investigate, and resolve production incidents with role-based access control, SLA tracking, automatic service health calculation, and postmortems.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://incidentdesk-app-build.vercel.app/
+- **Backend API (Vercel):** https://incidentdesk-api.vercel.app
+- **Health Check:** https://incidentdesk-api.vercel.app/api/health
+
 ## Features
 
 - **Role-Based Access Control (enforced on backend)**
@@ -38,6 +44,90 @@ A MERN-style incident management app where teams report, track, investigate, and
 
 ## Architecture
 
+IncidentDesk uses a clean, layered client–server architecture deployed as two Vercel projects backed by MongoDB Atlas.
+
+### System Architecture
+
+```mermaid
+flowchart TD
+    User["User Browser"] --> FE["Frontend: React 19 + Vite (Vercel)"]
+    FE --> SPA["client/vercel.json (SPA Rewrites to index.html)"]
+    FE --> Axios["Axios Client (Bearer JWT + 401 Interceptor)"]
+    Axios -->|"HTTPS REST + CORS (VITE_API_URL)"| API["Backend: Express 5 API (Vercel)"]
+
+    subgraph Backend["server/src (Layered Express Architecture)"]
+        API --> Routes["Routes (/api/auth, /users, /services, /incidents, /dashboard)"]
+        Routes --> MW["Middleware (requireAuth DB Reload, requireRole, validate)"]
+        MW --> Ctrl["Controllers (HTTP Request/Response Handlers)"]
+        Ctrl --> Svc["Services (Business Logic, RBAC, prisma.$transaction)"]
+        Svc --> Helpers["Utils (incidentHelpers, constants, AppError, response)"]
+        API --> Err["errorHandler (AppError, JSON, JWT, Prisma Codes)"]
+    end
+
+    Svc --> Prisma["Prisma ORM v6 (Shared PrismaClient)"]
+    Prisma --> DB[("MongoDB Atlas (IncidentDesk / IncidentDesk_test)")]
+```
+
+### Data Model (Prisma + MongoDB)
+
+```mermaid
+erDiagram
+    User ||--o{ Incident : "creates (createdById)"
+    User ||--o{ Incident : "assigned to (assigneeId)"
+    User ||--o{ TimelineEntry : "authors (actorId)"
+    Service ||--o{ Incident : "has (serviceId)"
+    Incident ||--o{ TimelineEntry : "logs (incidentId)"
+
+    User {
+        ObjectId id PK
+        string name
+        string email UK
+        string passwordHash
+        Role role "admin, engineer, viewer"
+    }
+    Service {
+        ObjectId id PK
+        string name UK
+        string description
+    }
+    Incident {
+        ObjectId id PK
+        string title
+        string description
+        ObjectId serviceId FK
+        Severity severity "SEV1, SEV2, SEV3"
+        IncidentStatus status "Open, Investigating, Mitigated, Resolved, Closed"
+        ObjectId createdById FK
+        ObjectId assigneeId FK "nullable"
+        datetime responseDueAt
+        datetime resolvedAt "nullable"
+        string postmortemCause "nullable"
+        string postmortemFix "nullable"
+        string postmortemPrevention "nullable"
+    }
+    TimelineEntry {
+        ObjectId id PK
+        ObjectId incidentId FK
+        ObjectId actorId FK
+        TimelineType type "created, status, severity, assignee, comment"
+        string message
+    }
+```
+
+### Layer Responsibilities
+
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| UI & Routing | `client/src/pages/`, `client/src/components/` | Role-aware pages, protected routes, responsive layout, light/dark theme, reusable form/modal/display components. |
+| State & API Client | `client/src/context/`, `client/src/api/` | `AuthContext`, `ThemeContext`, `ToastContext`, Axios instance injecting JWT Bearer tokens and redirecting on `401` (exempting `/auth/login` and `/auth/register`). |
+| Routes & Validators | `server/src/routes/`, `server/src/validators/` | Mounts REST endpoints, applies auth/role guards, validates inputs with `express-validator`. |
+| Middleware | `server/src/middleware/` | `requireAuth` (verifies JWT and reloads current user from MongoDB), `requireRole`, `validate`, and centralized `errorHandler`. |
+| Controllers | `server/src/controllers/` | Thin HTTP layer picking allowed fields, invoking services, and returning standardized JSON responses. |
+| Services & Utils | `server/src/services/`, `server/src/utils/` | Enforces status lifecycle, SLA deadlines, postmortem closure rules, service health computation, and atomic `prisma.$transaction` audit writes. |
+| Data & Tests | `server/prisma/`, `server/tests/` | Prisma MongoDB schema, admin seed script, and Jest + Supertest integration suite targeting `IncidentDesk_test`. |
+
+### Project Structure
+
 ```text
 incidentdesk/
 ├── server/
@@ -56,6 +146,7 @@ incidentdesk/
 │   │   └── server.js         # DB connect + HTTP listen + graceful shutdown
 │   └── tests/                # Jest + Supertest suite (IncidentDesk_test)
 └── client/
+    ├── vercel.json           # SPA rewrite rule for client-side route refreshes
     └── src/
         ├── api/              # Axios instance (401 redirect) & endpoint wrappers
         ├── components/       # Reusable UI & modal components
